@@ -18,20 +18,20 @@
 
 ## 📌 Overview
 
-
-OYaraX is a YARA-based malware scanning and rule-management tool that applies signature rules to files and directories to detect malicious or suspicious content. It compiles and runs rule sets, reports matches with rule and string context, and supports recursive scanning. It is intended for authorized malware analysis and incident response.
+OYaraX is a pure-Python signature and IOC malware scanner with its own .oyx rule format. It scans files and directories with built-in and user rules, hash and string IOC lists and optional entropy flagging, and reports matches with rule, tags and severity. Rules can be listed, linted and tested on a single target, and matching files can be copied to a quarantine folder for analysis.
 
 ---
 
 ## ✨ Features
 
-
-- YARA rule compilation and scanning of files and directories
-- Recursive directory walking with file-type and size filtering
-- Match reporting with rule name, tags and matched-string context
-- Rule-set management (load, validate, organize rules)
-- Structured export of scan results for reporting
-- Offline operation with a --self-test mode
+- Own .oyx rule format with built-in demo rules and auto-loaded user rules (~/OYaraX/rules)
+- Hash IOC lists (MD5 / SHA-1 / SHA-256) and string IOC lists
+- Optional entropy flagging with a configurable threshold
+- Include / exclude globs, maximum file size, symlink control and parallel workers
+- Filtering by tag, rule name and minimum severity
+- TXT, CSV and JSON output, with --fail-on exit codes for CI
+- Copy matching files to a quarantine folder
+- Rule listing, linting and single-rule testing (--list-rules, --test-rule)
 
 ---
 
@@ -44,10 +44,16 @@ OYaraX is a YARA-based malware scanning and rule-management tool that applies si
 
 ## 🚀 Usage
 
-
 ```bash
-./OYaraX
-./OYaraX --self-test
+./OYaraX --path /var/www
+./OYaraX --path ./samples --rules my.oyx --no-builtin
+./OYaraX --path /srv --ioc-hashes bad.txt --ioc-strings iocs.txt
+./OYaraX --path ~/Downloads --entropy --min-entropy 7.5
+./OYaraX --path /opt --json -o report.json --fail-on high
+./OYaraX --path /tmp --copy-matches ~/OYaraX/quarantine/case1
+./OYaraX --list-rules --tag webshell
+./OYaraX --test-rule rule.oyx
+./OYaraX --test-rule rule.oyx --path sample.bin
 ./OYaraX --help
 ```
 
