@@ -1,0 +1,13 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OYaraX
+Comment=Pure-Python signature & IOC malware scanner (YARA-inspired rules)
+Exec=OYaraX
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=OForensics;
+Keywords=OYaraX;owlsec;forensics;malware;yara;ioc;signature;entropy;scanner;
+StartupNotify=true

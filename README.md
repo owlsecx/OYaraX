@@ -1,99 +1,98 @@
-# 🦉 OYaraX
+<h1 align="center">🦉 OYaraX</h1>
+
+<p align="center"><b>Signature & IOC Malware Scanner</b><br/>
+rules · hex wildcards · regex · conditions · hash IOC · entropy · magic · recursive scan · quarantine copy</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OForensics-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OForensics-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OYaraX** — Signature & IOC Malware Scanner
+<p align="center"><a href="https://owlsec.org"><b>owlsec.org</b></a></p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
-
----
+> ⚠️ **READ-ONLY.** OYaraX scans and reports. When asked to act on a match it
+> **copies** the file to a quarantine directory — it never deletes or modifies
+> the original. Scan only systems and files you are authorised to assess.
 
 ## 📌 Overview
 
-OYaraX is a pure-Python signature and IOC malware scanner with its own .oyx rule format. It scans files and directories with built-in and user rules, hash and string IOC lists and optional entropy flagging, and reports matches with rule, tags and severity. Rules can be listed, linted and tested on a single target, and matching files can be copied to a quarantine folder for analysis.
+OYaraX is a **pure-Python malware scanner** with its own YARA-inspired rule
+language (`.oyx`). It parses and compiles rules — **text**, **hex with
+wildcards / jumps**, and **regex** strings with modifiers (nocase, wide,
+fullword, …) — and a real **boolean condition language** supporting string
+counts, offsets (`$a at N`, `$a in (..)`), `uint8/16/32()` reads, `of` sets, and
+**references to other rules** — then matches them against files with a dependency
+-ordered evaluator. No `yara` C library required.
 
----
+Beyond signatures it carries the rest of a triage toolkit: **hash** and
+**filename IOC** sets, **Shannon entropy** scoring (to flag packed/encrypted
+blobs), **magic-byte** file identification and **extension-mismatch** detection,
+recursive directory scanning with include/exclude globs, size caps and
+worker threads. Every hit is severity-scored, and results export to **TXT**,
+**CSV** and **JSON**. Matched files can be **copied** to a quarantine folder for
+offline analysis.
+
+## 💭 Why I built this
+
+Real YARA is excellent but it's a C dependency I can't always install on a box
+I'm triaging, and its tooling doesn't bundle the hash-IOC / entropy / magic
+checks I reach for in the same pass. I wanted one self-contained Python file —
+droppable onto any Linux host with nothing but the standard library — that
+speaks a familiar rule syntax, does IOC and entropy and magic in the same scan,
+and quarantines by *copying* so I never destroy evidence.
 
 ## ✨ Features
 
-- Own .oyx rule format with built-in demo rules and auto-loaded user rules (~/OYaraX/rules)
-- Hash IOC lists (MD5 / SHA-1 / SHA-256) and string IOC lists
-- Optional entropy flagging with a configurable threshold
-- Include / exclude globs, maximum file size, symlink control and parallel workers
-- Filtering by tag, rule name and minimum severity
-- TXT, CSV and JSON output, with --fail-on exit codes for CI
-- Copy matching files to a quarantine folder
-- Rule listing, linting and single-rule testing (--list-rules, --test-rule)
+- **Rule engine** — text / hex-wildcard / regex strings, modifiers, full condition language
+- **Rule references** — conditions can depend on other rules, resolved in order
+- **IOC** — SHA-256 hash sets and filename/glob IOC matching
+- **Entropy** — Shannon entropy scoring with verdicts and a visual bar
+- **Magic** — magic-byte file-type identification + extension-mismatch flags
+- **Scanning** — recursive, include/exclude globs, size caps, worker threads
+- **Severity** — weighted scoring and a worst-severity summary
+- **Quarantine** — copy (never move/delete) matched files for analysis
+- **Exports** — TXT, CSV, JSON; built-in demo rules and a rule tester
+- Interactive menu and full CLI
 
----
+## 📥 Install
 
-## ⚙️ Requirements
+```bash
+git clone https://github.com/owlsecx/OYaraX.git
+cd OYaraX
+pip install .           # installs the `OYaraX` command
+# or: python3 -m oyarax
+```
 
-- **Linux**
-- **No Python installation needed** — runs as a standalone executable
-
----
+Pure standard library — no third-party dependencies, no `yara` C library.
 
 ## 🚀 Usage
 
 ```bash
-./OYaraX --path /var/www
-./OYaraX --path ./samples --rules my.oyx --no-builtin
-./OYaraX --path /srv --ioc-hashes bad.txt --ioc-strings iocs.txt
-./OYaraX --path ~/Downloads --entropy --min-entropy 7.5
-./OYaraX --path /opt --json -o report.json --fail-on high
-./OYaraX --path /tmp --copy-matches ~/OYaraX/quarantine/case1
-./OYaraX --list-rules --tag webshell
-./OYaraX --test-rule rule.oyx
-./OYaraX --test-rule rule.oyx --path sample.bin
-./OYaraX --help
+OYaraX                                   # interactive menu
+OYaraX -p /path/to/scan                   # scan with built-in rules
+OYaraX -p /srv -r myrules.oyx --format json -o hits.json
+OYaraX -p /srv --ioc-hashes bad.txt --min-severity high --fail-on high
+OYaraX --test-rule myrule.oyx             # validate a rule
+OYaraX --magic suspicious.bin             # identify file type
+OYaraX --version
 ```
 
----
+## 🗂️ Project layout
+
+A Python package (`oyarax/`): `identity`, `colours`, `ui`, `config_store`,
+`severity`, `rulemodel`, `ruletext`, `ruleparser`, `compiler`, `condition`,
+`evaluator`, `entropy`, `magic`, `builtins`, `ioc`, `scanner`, `session`,
+`render`, `report`, `output`, `interactive`, `menu`, `cli` and `entry_point`.
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
-
-🔗 [owlsec.org](https://owlsec.org)
-
----
+275+ original security and privacy tools — [owlsec.org](https://owlsec.org).
 
 ## ©️ License
 
-© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
-
-*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OYaraX --help   # watch every network call
-firejail --net=none ./OYaraX --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU GPL-3.0](LICENSE).

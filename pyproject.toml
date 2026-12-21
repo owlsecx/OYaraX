@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oyarax"
+version = "1.0"
+description = "Pure-Python, YARA-inspired signature & IOC malware scanner — parses and compiles its own rule dialect (text / hex-with-wildcards / regex strings, string modifiers, and a boolean condition language with counts, offsets, uintNN() and rule references), scans files and trees with hash and filename IOC sets, Shannon-entropy scoring, magic-byte identification and extension-mismatch detection; ships built-in rules, quarantine-copy, and TXT / CSV / JSON reporting. Offline and read-only"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+keywords = ["yara", "malware", "ioc", "signature", "forensics", "entropy", "scanner", "detection", "owlsec"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: System :: Monitoring",
+]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+OYaraX = "oyarax.entry_point:main"
+
+[tool.setuptools]
+packages = ["oyarax"]
