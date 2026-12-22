@@ -8,7 +8,7 @@ version = "1.0"
 description = "Pure-Python, YARA-inspired signature & IOC malware scanner — parses and compiles its own rule dialect (text / hex-with-wildcards / regex strings, string modifiers, and a boolean condition language with counts, offsets, uintNN() and rule references), scans files and trees with hash and filename IOC sets, Shannon-entropy scoring, magic-byte identification and extension-mismatch detection; ships built-in rules, quarantine-copy, and TXT / CSV / JSON reporting. Offline and read-only"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["yara", "malware", "ioc", "signature", "forensics", "entropy", "scanner", "detection", "owlsec"]
 classifiers = [
