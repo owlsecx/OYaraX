@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .accepted import accept_results
 import concurrent.futures as cf
 import fnmatch
 import hashlib
@@ -116,6 +117,9 @@ class ScanSession:
         self.started = stamp()
         self.duration = 0.0
         self.cancelled = False
+        self.accept_file = ""
+        self.accepted: List[Any] = []      # (hit, entry) taken out by the accepted list
+        self.notes: List[str] = []
 
     @property
     def flagged(self) -> List[Dict[str, Any]]:
@@ -164,6 +168,8 @@ class ScanSession:
         if live and total:
             sys.stderr.write("\r" + " " * min(terminal_width() - 1, 100) + "\r")
             sys.stderr.flush()
+        if self.accept_file:
+            self.accepted, self.notes = accept_results(out, self.accept_file)
         out.sort(key=lambda r: (-match_score(r), r["path"]))
         self.results = out
         for r in out:

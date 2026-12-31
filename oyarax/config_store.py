@@ -24,6 +24,7 @@ _DEFAULT_CONFIG: Dict[str, Any] = {
     "exclude":          ".git,node_modules,__pycache__,*.pyc,.venv",
     "include":          "",
     "max_hits_per_str": 64,
+    "accept_file":      "",
     "save_dir":         str(_APP_DIR),
     "clipboard":        True,
 }

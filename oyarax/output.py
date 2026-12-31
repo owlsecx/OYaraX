@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .html_report import session_to_html
 import re
 import subprocess
 import sys
@@ -87,6 +88,7 @@ def offer_export(sess: Optional[ScanSession], label: str = "scan") -> None:
     print(f"  {color('[1]', C.GREEN)}  TXT")
     print(f"  {color('[2]', C.GREEN)}  CSV")
     print(f"  {color('[3]', C.GREEN)}  JSON")
+    print(f"  {color('[4]', C.GREEN)}  HTML")
     fmt = input(color("  [»] Format [1]: ", C.CYAN)).strip() or "1"
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")
     base = f"oyarax-{re.sub(r'[^A-Za-z0-9._-]', '_', label)[:40]}-{ts}"
@@ -94,6 +96,8 @@ def offer_export(sess: Optional[ScanSession], label: str = "scan") -> None:
         data, ext = session_to_csv(sess), ".csv"
     elif fmt == "3":
         data, ext = session_to_json(sess), ".json"
+    elif fmt == "4":
+        data, ext = session_to_html(sess), ".html"
     else:
         data, ext = session_to_txt(sess), ".txt"
     offer_save(data, base + ext, ask_first=False)

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from .render import render_accepted
+from .accepted import load_accepted
+from .html_report import session_to_html
 import argparse
 import json
 import os
@@ -50,7 +53,7 @@ def _emit(text: str, out: Optional[str]) -> int:
     return 0
 
 def _fmt(sess: ScanSession, fmt: str) -> str:
-    return {"json": session_to_json, "csv": session_to_csv}.get(fmt, session_to_txt)(sess)
+    return {"json": session_to_json, "csv": session_to_csv, "html": session_to_html}.get(fmt, session_to_txt)(sess)
 
 def _fail_hit(sess: ScanSession, level: str) -> bool:
     level = level.lower()
@@ -134,8 +137,9 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--rule-name", action="append", metavar="GLOB", help="only use rules matching name glob")
     parser.add_argument("--min-severity", choices=SEVERITIES, help="only use rules at/above severity")
     parser.add_argument("--json", action="store_true", help="output JSON (same as --format json)")
-    parser.add_argument("--format", choices=["txt", "csv", "json"], help="report format for -o")
+    parser.add_argument("--format", choices=["txt", "html", "csv", "json"], help="report format for -o")
     parser.add_argument("-o", "--output", help="write report to file")
+    parser.add_argument("--accept", metavar="FILE", help="JSON list of accepted hits (see the README)")
     parser.add_argument("--fail-on", metavar="LEVEL",
                         choices=SEVERITIES + ["any", "entropy"],
                         help="exit 2 if any match at/above LEVEL (critical|high|medium|low|info|any|entropy)")
@@ -148,7 +152,7 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--hash", metavar="FILE", dest="hash_file", help="print md5/sha1/sha256 and exit")
     parser.add_argument("-v", "--verbose", action="store_true", help="more detail (strings, clean files)")
     parser.add_argument("-q", "--quiet", action="store_true", help="only summary")
-    parser.add_argument("--version", action="version", version=f"OYaraX {__version__} — Professional Edition")
+    parser.add_argument("--version", action="version", version=f"OYaraX {__version__}")
     args = parser.parse_args(argv)
 
     fmt = "json" if args.json else (args.format or "txt")
@@ -242,13 +246,22 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
         if not os.path.lexists(os.path.expanduser(p)):
             print(f"[ERROR] path not found: {p}", file=sys.stderr); return 1
 
+    if args.accept:
+        try:
+            load_accepted(args.accept)
+        except (OSError, ValueError) as e:
+            print(f"[ERROR] accepted list: {e}", file=sys.stderr); return 1
+
     live = sys.stderr.isatty() and fmt == "txt" and not args.output
-    sess = ScanSession([os.path.expanduser(p) for p in args.path], rs, opts, iocs).run(live=live)
+    sess = ScanSession([os.path.expanduser(p) for p in args.path], rs, opts, iocs)
+    sess.accept_file = args.accept or ""
+    sess.run(live=live)
 
     rc = 0
     if fmt != "txt" or args.output:
         rc = _emit(_fmt(sess, fmt), args.output)
     elif args.quiet:
+        render_accepted(sess)
         render_summary(sess)
     else:
         render_session(sess, show_clean=args.verbose, verbose=True)
@@ -262,6 +275,9 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
                 print(f"[WARN] copy failed {f['src']}: {f['error']}", file=sys.stderr)
         except OSError as e:
             print(f"[ERROR] quarantine copy failed: {e}", file=sys.stderr); rc = rc or 1
+    if not sess.stats.get("files"):
+        print("[ERROR] nothing was scanned: no readable file in the given path", file=sys.stderr)
+        rc = rc or 1
     if args.fail_on and _fail_hit(sess, args.fail_on):
         print(f"[FAIL] findings at/above '{args.fail_on}'", file=sys.stderr)
         rc = 2

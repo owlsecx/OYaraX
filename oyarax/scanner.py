@@ -142,6 +142,8 @@ def scan_file(path: str, ruleset: Ruleset, opts: ScanOptions,
         reader = _FileReader(path, head)
         mg = identify_magic(head, reader)
         res.update(type=mg["type"], category=mg["category"], type_detail=mg["detail"])
+        if mg["category"] in ("archive", "image", "audio", "video"):
+            res["entropy_flag"] = False            # compressed by nature, says nothing about the content
         # ── evaluate rules (with memoised rule references) ──
         verdict: Dict[str, Optional[bool]] = {}
 

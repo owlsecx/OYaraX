@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .ui import warn
 from typing import Any, Dict
 
 from .colours import C, color, no_color
@@ -66,6 +67,14 @@ def render_summary(sess: ScanSession) -> None:
         print(f"  │ By severity   : {'  '.join(parts)}")
     print("  └" + "─" * 40)
 
+def render_accepted(sess: ScanSession) -> None:
+    if sess.accepted:
+        section(f"Accepted, not counted ({len(sess.accepted)})")
+        for h, e in sess.accepted[:30]:
+            print(f"  │ {h['rule']}  {h['path']}  {color('— ' + e['reason'], C.DIM)}")
+    for n in sess.notes:
+        warn(n)
+
 def render_session(sess: ScanSession, show_clean: bool = False, verbose: bool = True) -> None:
     flagged = sess.flagged
     if flagged:
@@ -73,9 +82,12 @@ def render_session(sess: ScanSession, show_clean: bool = False, verbose: bool = 
         for r in flagged:
             render_file_result(r, verbose)
             print("  │")
-    else:
+    elif sess.stats.get("files"):
         print()
         ok("No rule, IOC or entropy hits.")
+    else:
+        print()
+        warn("Nothing was scanned: no readable file in the given path.")
     errs = [r for r in sess.results if r["status"] == "error"]
     if errs and verbose:
         section(f"Errors ({len(errs)})")
@@ -89,6 +101,7 @@ def render_session(sess: ScanSession, show_clean: bool = False, verbose: bool = 
             section(f"Clean files ({len(clean)})")
             for r in clean[:50]:
                 print(f"  │ {color('[✔]', C.GREEN)} {r['path']}")
+    render_accepted(sess)
     render_summary(sess)
 
 def render_rule(rule: Rule, show_strings: bool = True) -> None:

@@ -65,7 +65,12 @@ def module_scan() -> None:
     if opts.follow:
         warn("Following symlinks (loop guard active).")
     info(f"Rules: {len(rs)}  │  workers: {opts.workers}  │  max size: {human_size(opts.max_size)}")
-    sess = ScanSession([target], rs, opts, _STATE["iocs"]).run(live=True)
+    sess = ScanSession([target], rs, opts, _STATE["iocs"])
+    sess.accept_file = CONFIG["accept_file"]
+    try:
+        sess.run(live=True)
+    except (OSError, ValueError) as e:
+        err(f"Accepted list: {e}"); return
     _post_scan(sess, Path(target).name or "root")
 
 def module_quick() -> None:

@@ -17,7 +17,7 @@ _MENU_ITEMS = [
     ("6",  C.MAGENTA, "Entropy Analyzer",    "flag packed / encrypted files"),
     ("7",  C.MAGENTA, "File Type (Magic)",   "identify by magic bytes"),
     ("8",  C.MAGENTA, "Quarantine Report",   "list matches, optional safe copy"),
-    ("9",  C.BLUE,    "Export Results",      "TXT / CSV / JSON + clipboard"),
+    ("9",  C.BLUE,    "Export Results",      "TXT / CSV / JSON / HTML + clipboard"),
     ("S",  C.YELLOW,  "Settings",            "workers, sizes, globs, entropy ..."),
     ("A",  C.YELLOW,  "About",               "version & rule syntax"),
     ("X",  C.RED,     "Exit",                ""),

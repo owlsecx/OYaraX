@@ -7,7 +7,7 @@
 # Ships built-in rules, a severity model, quarantine-copy, and TXT / CSV / JSON
 # reporting. Offline and read-only (quarantine copies, never deletes).
 
-__version__ = "1.0"
+__version__ = "2.0.0"
 __author__  = "khaled.s.haddad"
 __website__ = "owlsec.org"
 __license__ = "GPL-3.0"

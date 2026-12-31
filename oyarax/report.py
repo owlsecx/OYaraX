@@ -40,7 +40,11 @@ def session_to_txt(sess: ScanSession) -> str:
                          + ",".join(f"0x{o:x}" for o in s["offsets"]) + f"  '{s['sample'][:60]}'")
         L.append("")
     if not sess.flagged:
-        L.append("No matches.")
+        L.append("No matches." if st.get("files") else "Nothing was scanned.")
+    if sess.accepted:
+        L.append(f"Accepted, not counted ({len(sess.accepted)})")
+        L += [f"    {h['rule']}  {h['path']} — {e['reason']}" for h, e in sess.accepted]
+    L += [f"NOTE: {n}" for n in sess.notes]
     return "\n".join(L) + "\n"
 
 _CSV_FIELDS = ["path", "status", "severity", "rule", "tags", "description", "strings",
@@ -73,6 +77,9 @@ def session_to_dict(sess: ScanSession) -> Dict[str, Any]:
         "rules": len(sess.ruleset), "hash_iocs": len(sess.iocs.hashes),
         "stats": {k: v for k, v in sess.stats.items() if k != "error_list"},
         "results": sess.flagged,
+        "accepted": [{"rule": h["rule"], "path": h["path"], "reason": e["reason"], "expires": e.get("expires", "")}
+                     for h, e in sess.accepted],
+        "notes": sess.notes,
         "errors": [{"path": r["path"], "error": r["error"]} for r in sess.results
                    if r["status"] == "error"],
     }
